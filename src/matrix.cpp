@@ -2,6 +2,50 @@
 #include <iostream>
 #include <iomanip>
 #include <stdexcept>
+/**
+ * @brief Нормализует матрицу, приводя значения к диапазону [0, 1]
+ * @param m Исходная матрица
+ * @return Нормализованная матрица
+ * @exception std::invalid_argument Если матрица пустая или все элементы равны
+ */
+Matrix matrix_normalize(Matrix m) {
+    if (m.data == nullptr || m.rows <= 0 || m.cols <= 0) {
+        throw std::invalid_argument("Matrix is empty");
+    }
+    
+    // Находим минимальный и максимальный элементы
+    double min_val = m.data[0][0];
+    double max_val = m.data[0][0];
+    
+    for (int i = 0; i < m.rows; i++) {
+        for (int j = 0; j < m.cols; j++) {
+            if (m.data[i][j] < min_val) {
+                min_val = m.data[i][j];
+            }
+            if (m.data[i][j] > max_val) {
+                max_val = m.data[i][j];
+            }
+        }
+    }
+    
+    // Проверяем случай, когда все элементы одинаковы
+    if (min_val == max_val) {
+        throw std::invalid_argument("All matrix elements are equal, cannot normalize");
+    }
+    
+    // Создаем новую матрицу для результата
+    Matrix result = create_matrix(m.rows, m.cols);
+    double range = max_val - min_val;
+    
+    // Нормализуем элементы
+    for (int i = 0; i < m.rows; i++) {
+        for (int j = 0; j < m.cols; j++) {
+            result.data[i][j] = (m.data[i][j] - min_val) / range;
+        }
+    }
+    
+    return result;
+}
 
 /**
  * @brief Создает новую матрицу заданного размера

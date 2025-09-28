@@ -1,6 +1,7 @@
 #include "matrix.h"
 #include <iostream>
 #include <cassert>
+#include <cmath>
 
 void test_create_matrix() {
     std::cout << "Тест создания матрицы... ";
@@ -104,6 +105,56 @@ void test_error_handling() {
     std::cout << "ПРОЙДЕН ✓" << std::endl;
 }
 
+void test_matrix_normalize() {
+    std::cout << "Тест нормализации матрицы... ";
+    
+    // Тест 1: Нормальная матрица
+    double data[] = {1.0, 2.0, 3.0, 4.0, 5.0, 10.0};
+    Matrix original = matrix_from_array(data, 2, 3);
+    Matrix normalized = matrix_normalize(original);
+    
+    // Проверяем что значения в диапазоне [0, 1]
+    for (int i = 0; i < normalized.rows; i++) {
+        for (int j = 0; j < normalized.cols; j++) {
+            assert(normalized.data[i][j] >= 0.0 && normalized.data[i][j] <= 1.0);
+        }
+    }
+    
+    // Проверяем конкретные значения (min=1, max=10 -> диапазон=9)
+    assert(fabs(normalized.data[0][0] - 0.0) < 1e-10);
+    assert(fabs(normalized.data[0][1] - 0.111111) < 1e-5);
+    assert(fabs(normalized.data[1][2] - 1.0) < 1e-10);
+    
+    free_matrix(original);
+    free_matrix(normalized);
+    
+    // Тест 2: Матрица с отрицательными числами
+    double data_neg[] = {-5.0, 0.0, 5.0, 10.0};
+    Matrix orig_neg = matrix_from_array(data_neg, 2, 2);
+    Matrix norm_neg = matrix_normalize(orig_neg);
+    
+    assert(fabs(norm_neg.data[0][0] - 0.0) < 1e-10);
+    assert(fabs(norm_neg.data[0][1] - 0.333333) < 1e-5);
+    assert(fabs(norm_neg.data[1][1] - 1.0) < 1e-10);
+    
+    free_matrix(orig_neg);
+    free_matrix(norm_neg);
+    
+    // Тест 3: Обработка ошибок - все элементы одинаковы
+    double data_equal[] = {3.0, 3.0, 3.0, 3.0};
+    Matrix equal_matrix = matrix_from_array(data_equal, 2, 2);
+    
+    try {
+        Matrix norm_equal = matrix_normalize(equal_matrix);
+        assert(false);
+    } catch (const std::exception& e) {
+    }
+    
+    free_matrix(equal_matrix);
+    
+    std::cout << "ПРОЙДЕН ✓" << std::endl;
+}
+
 int main() {
     std::cout << "=== ЗАПУСК ТЕСТОВ ===" << std::endl;
     
@@ -113,6 +164,7 @@ int main() {
         test_matrix_multiplication();
         test_matrix_transpose();
         test_error_handling();
+        test_matrix_normalize();
         
         std::cout << "=== ВСЕ ТЕСТЫ ПРОЙДЕНЫ УСПЕШНО! ===" << std::endl;
         return 0;

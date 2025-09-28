@@ -1,0 +1,62 @@
+name: Matrix Calculator CI
+
+on: [push, pull_request]
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+      
+    - name: Install dependencies
+      run: |
+        sudo apt-get update
+        sudo apt-get install -y g++ make doxygen graphviz valgrind
+        
+    - name: Build application
+      run: |
+        make main
+        make test
+        echo "✅ Приложения успешно собраны"
+        
+    - name: Run all tests
+      run: |
+        echo "=== ЗАПУСК ВСЕХ ТЕСТОВ ==="
+        ./test
+        echo "✅ Все тесты прошли успешно"
+        
+    - name: Verify individual task
+      run: |
+        echo "=== ПРОВЕРКА ИНДИВИДУАЛЬНОГО ЗАДАНИЯ №20 ==="
+        ./test | grep "Тест нормализации матрицы... ПРОЙДЕН"
+        echo "✅ Индивидуальное задание №20 (нормализация) работает"
+        
+    - name: Memory leak check
+      run: |
+        echo "=== ПРОВЕРКА УТЕЧЕК ПАМЯТИ ==="
+        valgrind --leak-check=full --error-exitcode=1 ./test
+        echo "✅ Утечек памяти не обнаружено"
+        
+    - name: Generate documentation
+      run: |
+        echo "=== ГЕНЕРАЦИЯ ДОКУМЕНТАЦИИ ==="
+        doxygen Doxyfile
+        echo "✅ Документация Doxygen сгенерирована"
+        
+    - name: Docker build and test
+      run: |
+        echo "=== ТЕСТИРОВАНИЕ DOCKER ==="
+        docker build -t matrix-calculator .
+        docker run --rm matrix-calculator
+        echo "✅ Docker-контейнер работает корректно"
+        
+    - name: Final success
+      run: |
+        echo "🎉 ВСЕ ПРОВЕРКИ ПРОЙДЕНЫ УСПЕШНО!"
+        echo "📊 Базовая часть: ✅"
+        echo "📊 Индивидуальное задание №20: ✅"
+        echo "🐳 Docker: ✅"
+        echo "📚 Документация: ✅"
+        echo "🔍 Память: ✅"
